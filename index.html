@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frank's Rooms Case Study</title>
+<meta name="claude:search" content="A UX research case study about the lister experience on a sublet and roommate marketplace, from a mobile eye-tracking usability study with nine participants. It walks through the project timeline, gaze plots on phone screens, task success rates, the top five problems, a before and after redesign of the message thread, and a reflection. Styled like a bright yellow and green housing poster with sticker cards and a polaroid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  honest, specific, first person, a student researcher's portfolio piece
+   IDEA   the Frank's Rooms final deck turned into a long poster, stickers and polaroids on yellow and green
+   PICTURE her polaroid next to the listing form on a phone, gaze dots up top, Continue buried under the keyboard
+   COLOUR and TYPE  deck yellow F6D34E, deck green, black ink, cream paper. Anton for poster headlines, Inter for reading
+   LAYOUT  full-bleed colour bands that alternate, a single reading column, sticker cards in wrapping grids */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#15140f);--card:light-dark(#ffffff,#211f17);--ink:light-dark(#141414,#f3efe2);--soft:light-dark(#57534a,#bdb6a3);--line:light-dark(#141414,#f3efe2);--y:#f6d34e;--g:#1e5a3c;--gl:light-dark(#1e5a3c,#7fd3a6);--red:light-dark(#c8341f,#ff7a63);--org:light-dark(#b8620a,#ffb14d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;line-height:1.02;letter-spacing:.005em;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.6vw,50px);margin-bottom:20px}h2 em{font-style:normal;color:var(--gl)}
+h3{font-weight:800;line-height:1.2;margin:0;font-size:19px}
+p{margin:0 0 16px}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+.wrap{max-width:760px;margin:0 auto}.wide{max-width:1120px;margin:0 auto}
+.small{font-size:14px;color:var(--soft)}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#141414;color:var(--y);font-size:13px;font-weight:700;padding:6px 14px;border-radius:30px}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:#e2402a}
+.card{background:var(--card);border:2.5px solid var(--line);border-radius:16px;box-shadow:6px 6px 0 var(--line);padding:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--y);color:#141414}
+.hero .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(44px,6.4vw,78px);margin:22px 0 20px}.hero h1 span{color:var(--g)}
+.lede{font-size:19px;max-width:560px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btns a{font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:12px 20px;border-radius:30px;border:2.5px solid #141414;color:#141414;background:#fff;min-height:44px;display:inline-flex;align-items:center}
+.btns a.dk{background:#141414;color:#fff}.btns a.gr{background:var(--g);border-color:var(--g);color:#fff}
+.stage{position:relative;max-width:500px;width:100%;justify-self:center;aspect-ratio:470/560}
+.stage svg.ph{position:absolute;inset:0;width:100%;height:100%}
+.pola{position:absolute;left:-6%;bottom:2%;width:36%;background:#fff;border:2.5px solid #141414;border-radius:10px;box-shadow:6px 6px 0 #141414;padding:7px 7px 0;transform:rotate(-6deg)}
+.pola img{display:block;width:100%;aspect-ratio:9/10;object-fit:cover;border-radius:6px}
+.pola b{display:block;font-size:13px;padding:7px 2px 8px}
+.ticks{position:absolute;top:-2%;left:-4%;width:42px}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}.stage{max-width:400px}.pola{left:0}}
+</style>
+<header class="band hero">
+  <div class="in">
+    <div>
+      <span class="pill">Lister experience usability study</span>
+      <h1>Frank's Rooms let people <span>list a room.</span> It didn't let them finish.</h1>
+      <p class="lede">A mobile eye-tracking study of the lister side of a sublet and roommate marketplace. Nine participants, five big problems, and one gap that showed up in every single session.</p>
+      <div class="btns"><a href="#problems">The problems</a><a class="dk" href="#eyes">Where their eyes went</a><a class="gr" href="#fixes">Skip to the fixes</a></div>
+    </div>
+    <div class="stage">
+      <svg class="ph" viewBox="0 0 470 560" role="img" aria-label="The listing form on a phone. Gaze dots cluster around the heading while the Continue button sits hidden under the keyboard.">
+        <defs>
+          <pattern id="keys" width="26" height="40" patternUnits="userSpaceOnUse"><rect x="2" y="4" width="22" height="32" rx="5" fill="#fff"/></pattern>
+          <clipPath id="scr"><rect x="122" y="22" width="246" height="516" rx="28"/></clipPath>
+        </defs>
+        <g font-family="Inter,system-ui,sans-serif">
+        <rect x="116" y="16" width="270" height="540" rx="38" fill="#141414"/>
+        <rect x="110" y="10" width="270" height="540" rx="38" fill="#141414"/>
+        <rect x="122" y="22" width="246" height="516" rx="28" fill="#fffdf5"/>
+        <rect x="208" y="30" width="74" height="18" rx="9" fill="#141414"/>
+        <text x="140" y="84" font-weight="800" font-size="20" fill="#141414">List a Room</text>
+        <text x="140" y="104" font-size="12" fill="#6b675c">Step 1 of 6</text>
+        <rect x="140" y="114" width="210" height="6" rx="3" fill="#ebe5d1"/><rect x="140" y="114" width="35" height="6" rx="3" fill="#f6d34e"/>
+        <text x="140" y="148" font-weight="700" font-size="15" fill="#141414">Where is it?</text>
+        <g font-size="11" fill="#141414" clip-path="url(#scr)">
+          <rect x="140" y="160" width="70" height="26" rx="13" fill="#f6d34e"/><text x="150" y="177">New York</text>
+          <rect x="216" y="160" width="84" height="26" rx="13" fill="none" stroke="#c9c2ad"/><text x="226" y="177">Los Angeles</text>
+          <rect x="306" y="160" width="80" height="26" rx="13" fill="none" stroke="#c9c2ad"/><text x="316" y="177">San Fran</text>
+        </g>
+        <text x="140" y="214" font-size="11" fill="#6b675c">Neighborhood</text>
+        <rect x="140" y="220" width="210" height="34" rx="8" fill="#fff" stroke="#141414" stroke-width="1.5"/>
+        <text x="150" y="242" font-size="13" fill="#141414">Williamsburg</text>
+        <text x="140" y="276" font-size="11" fill="#6b675c">Nearest transit</text>
+        <rect x="140" y="282" width="210" height="34" rx="8" fill="#fff" stroke="#c9c2ad"/>
+        <text x="150" y="304" font-size="13" fill="#141414">L</text>
+        <rect x="122" y="336" width="246" height="202" fill="#d3d0c6" clip-path="url(#scr)"/>
+        <rect x="128" y="344" width="234" height="160" fill="url(#keys)"/>
+        <rect x="160" y="510" width="170" height="20" rx="5" fill="#fff"/>
+        <rect x="140" y="470" width="210" height="40" rx="20" fill="none" stroke="#c8341f" stroke-width="2.5" stroke-dasharray="7 6"/>
+        <text x="245" y="495" text-anchor="middle" font-weight="800" font-size="14" fill="#c8341f">Continue</text>
+        <g fill="#e2531f" fill-opacity=".35" stroke="#e2531f" stroke-width="1.5">
+          <path d="M182 82 L240 100 L208 120 L280 86 L230 146 L170 112" fill="none" stroke-opacity=".7"/>
+          <circle cx="182" cy="82" r="10"/><circle cx="240" cy="100" r="7"/><circle cx="208" cy="120" r="13"/><circle cx="280" cy="86" r="8"/><circle cx="230" cy="146" r="9"/><circle cx="170" cy="112" r="6"/>
+        </g>
+        <g transform="translate(392 70)"><rect width="74" height="54" rx="10" fill="#fff" stroke="#141414" stroke-width="2"/><text x="37" y="24" text-anchor="middle" font-weight="800" font-size="13" fill="#141414">Eyes</text><text x="37" y="41" text-anchor="middle" font-size="11" fill="#141414">stayed here</text></g>
+        <path d="M392 97 H360" stroke="#141414" stroke-width="2"/>
+        <g transform="translate(392 456)"><rect width="74" height="70" rx="10" fill="#c8341f"/><text x="37" y="24" text-anchor="middle" font-weight="800" font-size="13" fill="#fff">Hidden</text><text x="37" y="41" text-anchor="middle" font-size="11" fill="#fff">under the</text><text x="37" y="56" text-anchor="middle" font-size="11" fill="#fff">keyboard</text></g>
+        <path d="M392 490 H352" stroke="#c8341f" stroke-width="2"/>
+        </g>
+      </svg>
+      <svg class="ticks" viewBox="0 0 42 40" aria-hidden="true"><path d="M8 34 L18 6 M24 36 L34 10" stroke="#141414" stroke-width="5" stroke-linecap="round"/></svg>
+      <figure class="pola" style="margin:0"><img src="data:image/jpeg;base64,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" alt="Portrait of Shavanie, the researcher"><b>Shavanie</b></figure>
+    </div>
+  </div>
+</header>
+
+<style>
+.meta{background:#141414;color:#f3efe2}
+.meta dl{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 32px;font-size:15px}
+.meta dt{font-family:Anton,Impact,sans-serif;text-transform:uppercase;color:var(--y);font-size:19px;letter-spacing:.02em}
+.meta dd{margin:4px 0 0}
+@media(max-width:860px){.meta dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.meta dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band meta" style="padding-block:34px">
+  <dl>
+    <div><dt>My role</dt><dd>UX researcher on Team 3, the lister experience</dd></div>
+    <div><dt>Client</dt><dd>Frank's Rooms. Frank Karlya, founder. Sarah Geiz, product designer. Josh, engineer</dd></div>
+    <div><dt>Methods</dt><dd>Moderated mobile usability testing, Tobii eye tracking, retrospective think-aloud, Rainbow Sheet analysis</dd></div>
+    <div><dt>Timeline</dt><dd>September to November 2026, sessions Nov 4 to Nov 18</dd></div>
+  </dl>
+</section>
+
+<style>
+.scene .grid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:40px;align-items:start;max-width:960px;margin:0 auto}
+.scene .big{font-size:22px;line-height:1.5;font-weight:500}
+.cal{transform:rotate(4deg);text-align:center;padding:0;overflow:hidden}
+.cal .top{background:#c8341f;color:#fff;font-weight:800;font-size:14px;padding:8px}
+.cal .d{font-family:Anton,Impact,sans-serif;font-size:76px;line-height:1;padding:14px 0 4px}
+.cal .s{font-size:14px;padding:0 10px 16px;color:var(--soft)}
+@media(max-width:700px){.scene .grid{grid-template-columns:minmax(0,1fr)}.cal{width:170px;margin:0 auto}}
+</style>
+<section class="band scene">
+  <div class="grid">
+    <div>
+      <p class="big">Picture this. It's the 22nd, your roommate just told you they're moving out in nine days, and rent is due on the 1st. You don't want a random stranger. You want someone like the person who's leaving. So you open Frank's Rooms on your phone, tap Create a Listing, pick New York, type Williamsburg into the neighborhood box, and look for what comes next.</p>
+      <p class="big">Nothing comes next. The keyboard is covering the button.</p>
+      <p>That was the very first thing our pilot participant ran into, and it set the tone for the whole study. Most of what broke on Frank's Rooms wasn't missing. It was there, just out of reach.</p>
+    </div>
+    <div class="card cal" aria-hidden="true"><div class="top">Rent due</div><div class="d">1ST</div><div class="s">9 days to find someone</div></div>
+  </div>
+</section>
+
+<style>
+.tl{background:var(--g);color:#fff}
+.tl h2 em{color:var(--y)}
+.steps{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:relative}
+.steps::before{content:"";position:absolute;left:6%;right:6%;top:21px;height:3px;background:rgba(255,255,255,.35)}
+.steps li{position:relative;text-align:center;padding:0 4px;font-size:14px;line-height:1.35}
+.steps .dot{width:44px;height:44px;border-radius:50%;background:var(--y);color:#141414;margin:0 auto 12px;display:grid;place-items:center;font-weight:800;border:3px solid #141414;position:relative}
+.steps li:last-child .dot{background:#fff}
+.steps b{display:block;font-size:15px}.steps span{opacity:.8}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);gap:14px}.steps::before{left:21px;right:auto;top:10px;bottom:10px;width:3px;height:auto}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;text-align:left;align-items:center}.steps .dot{margin:0}}
+</style>
+<section class="band tl">
+  <div class="wide">
+    <h2>How we <em>got here.</em></h2>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</section>
+
+<style>
+.pull{margin:34px 0;transform:rotate(-1deg);background:var(--y);color:#141414;border-color:#141414;box-shadow:6px 6px 0 #141414}
+.pull q{display:block;font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:clamp(28px,4vw,40px);line-height:1.05;quotes:"\201C" "\201D"}
+.pull cite{display:block;font-style:normal;font-size:14px;margin-top:10px}
+.pull.alt{transform:rotate(1deg);background:#fff}
+.pains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:26px 0}
+.pains .card{padding:16px 18px}.pains h3{font-size:16px;margin-bottom:4px}.pains p{margin:0;font-size:15px;color:var(--soft)}
+@media(max-width:560px){.pains{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>What was Frank's Rooms <em>really asking for?</em></h2>
+    <p>Frank's Rooms is a person-to-person marketplace for sublets, lease takeovers and roommates. It grew out of an Instagram community of about 36,000 followers, mostly in New York. There are no landlords and no credit checks, just two people working it out. When we started, the site had been live for less than a year, ran on donations, and was about to launch a redesign meant to make the website, not Instagram, the center of everything.</p>
+    <div class="card pull"><q>Land softly in a loud city.</q><cite>The Frank's Rooms vision, from the client brief</cite></div>
+    <p>The client split the redesign across three student teams. My team, Team 3, owned the lister side. That meant creating and editing a listing, handling the people who reach out, choosing a match, and checking whether paid featured listings fit in without wearing people out.</p>
+    <p>At kickoff Frank and Sarah named the problems they already felt.</p>
+    <div class="pains">
+      <div class="card"><h3>Instagram comes first</h3><p>People expect to post on Instagram, so the website is a behavior change and not just a new screen.</p></div>
+      <div class="card"><h3>Listings go stale</h3><p>People comment "rented" on a post instead of updating the listing.</p></div>
+      <div class="card"><h3>Drafts look live</h3><p>Drafts sometimes show up as live listings.</p></div>
+      <div class="card"><h3>Seekers get ghosted</h3><p>Missing prices and listers who never answer.</p></div>
+    </div>
+    <div class="card pull alt"><q>We got our place listed on Frank's Rooms and it was super easy.</q><cite>The reaction the client said they want to hear, client kickoff meeting</cite></div>
+    <p>So the bar was simple. The fewest steps from "I have a room" to "a person is in the unit."</p>
+  </div>
+</section>
+
+<style>
+.how{background:var(--y);color:#141414}
+.how .small{color:#3d3a30}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:28px 0}
+.nums .card{text-align:center;padding:16px 10px;background:#fff;color:#141414;border-color:#141414;box-shadow:5px 5px 0 #141414}
+.nums b{display:block;font-family:Anton,Impact,sans-serif;font-size:clamp(34px,4vw,46px);line-height:1.05}
+.nums span{font-size:14px}
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:10px 0 30px}
+.tasks .card{background:#fff;color:#141414;border-color:#141414;box-shadow:5px 5px 0 #141414}
+.tasks i{font-style:normal;font-family:Anton,Impact,sans-serif;font-size:15px;background:#141414;color:var(--y);padding:3px 10px;border-radius:20px}
+.tasks h3{margin:12px 0 6px}.tasks p{margin:0;font-size:15px}
+.cut{background:#141414;color:#f3efe2;border-color:#141414;box-shadow:6px 6px 0 var(--g)}
+.cut h3{color:var(--y);margin-bottom:8px}.cut p:last-child{margin:0}
+@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.tasks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band how">
+  <div class="wide">
+    <div class="wrap" style="margin:0">
+      <h2>How do you test a habit nobody has formed yet?</h2>
+      <p>We ran moderated, in-person sessions at Pratt's Manhattan campus on 14th Street. Each participant used a high-fidelity prototype on a phone while a Tobii eye tracker recorded where they looked. Afterward we walked them back through their own gaze recording and asked what they were thinking at each pause. The client asked for mobile first, and the audience is young and lives on their phones, so we never tested desktop.</p>
+      <p>We recruited through a short dscout screener shared with the Frank's Rooms community and our own networks. The screener cut anyone who had never listed a place, hadn't listed in over two years, worked in real estate, property management or UX, or managed five or more units. Frank's real user has one room to fill, not a portfolio.</p>
+    </div>
+    <div class="nums">
+      <div class="card"><b>9</b><span>participants</span></div>
+      <div class="card"><b>45 to 60</b><span>minutes each</span></div>
+      <div class="card"><b>$10</b><span>Amazon gift card</span></div>
+      <div class="card"><b>3</b><span>tasks per session</span></div>
+    </div>
+    <div class="tasks">
+      <div class="card"><i>Task 1</i><h3>List a room</h3><p>Save it as a draft, review it, change the move-in date, then delete it.</p></div>
+      <div class="card"><i>Task 2</i><h3>Research other listings</h3><p>Look at what else is out there before setting your own price.</p></div>
+      <div class="card"><i>Task 3</i><h3>Choose who to move forward with</h3><p>Pick one person from the people who reached out, then let the others know.</p></div>
+    </div>
+    <div class="card cut wrap" style="margin:0">
+      <h3>The scenario we cut on purpose</h3>
+      <p>We drafted a task around a suspicious message asking for a deposit. Then we realized Frank's Rooms has no safety feature for that yet, so there was nothing to test. We turned it into a follow-up question instead and saved it as a recommendation. Testing what exists, and naming what doesn't, kept the sessions honest.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:30px 0 10px}
+.phones figure{margin:0}
+.phones svg{width:100%;height:auto;display:block}
+.phones figcaption{font-size:15px;margin-top:12px}.phones figcaption b{display:block;font-size:17px}
+@media(max-width:760px){.phones{grid-template-columns:minmax(0,1fr);max-width:320px;margin-inline:auto}}
+</style>
+<section class="band" id="eyes">
+  <div class="wide">
+    <div class="wrap" style="margin:0">
+      <h2>What did one pilot session <em>tell us first?</em></h2>
+      <p>On October 19 we ran a pilot with one participant on an iPhone. It lasted 7 minutes and 37 seconds, and I recorded it. The gaze overlay told a story a completion count never would. On the listing form they spent about 45 seconds stuck on step 1, eyes on the heading, because Continue had slid under the keyboard. Here's where else their eyes went.</p>
+    </div>
+    <div class="phones" id="phones"></div>
+    <p class="small">Drawings redrawn from the pilot recording, not screenshots of the prototype. Dots show where the gaze landed, bigger dots mean longer looks.</p>
+    <div class="wrap" style="margin:24px 0 0">
+      <p>I logged 11 product issues on our first Rainbow Sheet, 7 of them Major. I kept test setup problems, like moments where the tracker lost the participant's gaze, in a separate note so the issue list stayed about the product. That pilot also shaped my individual A/B test plan, which I built around four of its findings. The Continue button, the Live versus Draft label, the Featured badge overlap, and the missing match control in the inbox.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.res{background:var(--g);color:#fff}
+.res h2 em{color:var(--y)}
+.res .small{color:rgba(255,255,255,.8);max-width:760px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 110px;gap:18px;align-items:center;padding:18px 0;border-top:1px solid rgba(255,255,255,.25)}
+.row .sub{font-size:14px;opacity:.8}
+.bar{height:28px;background:rgba(0,0,0,.25);border-radius:14px;overflow:hidden;border:2px solid #141414}
+.bar i{display:block;height:100%;background:var(--y)}
+.bignum{font-family:Anton,Impact,sans-serif;font-size:clamp(32px,4vw,44px);text-align:right;white-space:nowrap}
+.bignum.zero{color:#ffb4a6}
+.callout{max-width:820px;margin:34px auto 0;background:#fff;color:#141414;border-color:#141414;box-shadow:6px 6px 0 #141414;font-size:19px;line-height:1.5;transform:rotate(-.6deg)}
+.callout p{margin:0}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .bar{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band res">
+  <div class="wide">
+    <h2>What happened across <em>nine sessions?</em></h2>
+    <p class="small">Nine participants between November 4 and November 18. One used an earlier version of the form, one session was webcam and audio only, and one had no recording, so I logged it from my own notes as the moderator. Success and ease are scored over the sessions with enough data for each task. Ease is out of 5, where 5 means easy.</p>
+    <div id="rows"></div>
+    <div class="card callout"><p>Task 3 is the one I keep thinking about. Nobody finished it, and the people who rated it still gave it a 4 out of 5. My read is that there was no step to fail at. The thread ends in a Send button, so people sent a message and assumed they were done.</p></div>
+  </div>
+</section>
+
+<style>
+.probs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin-top:26px}
+.prob{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:start}
+.prob svg{width:64px;height:64px}
+.prob .n{position:absolute;top:-16px;right:14px;font-family:Anton,Impact,sans-serif;font-size:22px;background:var(--y);color:#141414;border:2.5px solid var(--line);border-radius:50%;width:42px;height:42px;display:grid;place-items:center}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;margin-bottom:8px;color:#fff;background:var(--org)}
+.tag.crit{background:var(--red)}
+.prob h3{margin-bottom:6px;padding-right:30px}.prob p{margin:0;color:var(--soft);font-size:15px}
+.prob:first-child{border-color:var(--red);box-shadow:6px 6px 0 var(--red)}
+.also{max-width:760px;margin:34px auto 0}
+</style>
+<section class="band" id="problems">
+  <div class="wide">
+    <h2>Where did listers <em>get stuck?</em></h2>
+    <p class="small" style="max-width:760px">The top five from our final Rainbow Sheet, ranked by severity and how many people hit them.</p>
+    <div class="probs" id="probs"></div>
+  </div>
+  <div class="also">
+    <p>A few smaller signals came up too. The Publish button hid at the bottom of a long preview. People expected to see applicants on the listing itself. Safety came up without anyone asking about it. One participant said some profile photos made the site feel less professional, closer to a hookup site than a housing site, which matters a lot for an audience that skews toward young women. Another said he could have done the whole thing faster on Marketplace or WhatsApp, which is the client's behavior change worry in one sentence.</p>
+  </div>
+</section>
+
+<style>
+.tri{background:#141414;color:#f3efe2}
+.tri h2 em{color:var(--y)}
+.tri .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:44px;align-items:center;max-width:1080px;margin:0 auto}
+.tri svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+@media(max-width:800px){.tri .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band tri">
+  <div class="grid">
+    <div>
+      <h2>How did the transcripts <em>change what I saw?</em></h2>
+      <p>When I first went through the screen and gaze recordings, I counted 6 of 7 people ending the first task with a draft and flagged it as a problem. I also had a note that editing seemed to flip a live listing back to draft.</p>
+      <p>Then I read our moderator script and the transcripts. Task 1 asked people to save a draft, review it, change the date and delete it. The drafts and deletions weren't failures. They were the task working. I pulled those issues out.</p>
+      <p>The transcripts also added what video can't show. Confusion over whether rent meant the total or your share. Worries about safety. The comment about profile photos. I needed all three sources before any finding was worth saying out loud.</p>
+    </div>
+    <svg viewBox="0 0 420 400" role="img" aria-label="Three overlapping circles. Eye tracking shows where, transcripts show why, the script shows what was supposed to happen. The overlap is a finding.">
+      <g font-family="Inter,system-ui,sans-serif" text-anchor="middle">
+        <circle cx="150" cy="150" r="110" fill="#f6d34e" fill-opacity=".85" stroke="#f3efe2" stroke-width="3"/>
+        <circle cx="270" cy="150" r="110" fill="#4fae7d" fill-opacity=".75" stroke="#f3efe2" stroke-width="3"/>
+        <circle cx="210" cy="250" r="110" fill="#ff7a63" fill-opacity=".75" stroke="#f3efe2" stroke-width="3"/>
+        <text x="104" y="118" font-weight="800" font-size="16" fill="#141414">Eye tracking</text>
+        <text x="104" y="138" font-size="13" fill="#141414">where they</text><text x="104" y="155" font-size="13" fill="#141414">looked</text>
+        <text x="316" y="118" font-weight="800" font-size="16" fill="#141414">Transcripts</text>
+        <text x="316" y="138" font-size="13" fill="#141414">why they</text><text x="316" y="155" font-size="13" fill="#141414">paused</text>
+        <text x="210" y="312" font-weight="800" font-size="16" fill="#141414">The script</text>
+        <text x="210" y="332" font-size="13" fill="#141414">what should</text><text x="210" y="349" font-size="13" fill="#141414">happen</text>
+        <rect x="160" y="168" width="100" height="40" rx="20" fill="#141414"/>
+        <text x="210" y="194" font-weight="800" font-size="15" fill="#f6d34e">A finding</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<style>
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;max-width:760px;margin:20px auto 40px}
+.ba figure{margin:0;text-align:center}.ba svg{width:100%;max-width:300px;height:auto}
+.ba figcaption{margin-top:10px;font-weight:800}
+.ba .lab{display:inline-block;font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:18px;padding:3px 14px;border-radius:20px;margin-bottom:12px;border:2.5px solid var(--line)}
+.ba .lab.b{background:var(--y);color:#141414}.ba .lab.a{background:var(--g);color:#fff;border-color:var(--g)}
+.recs{display:grid;gap:16px;list-style:none;padding:0;margin:0}
+.recs li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.recs li>span{font-family:Anton,Impact,sans-serif;font-size:20px;width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center}
+.recs p{margin:0}
+@media(max-width:560px){.ba{grid-template-columns:minmax(0,1fr);max-width:300px}}
+</style>
+<section class="band" id="fixes">
+  <div class="wrap">
+    <h2>What would I <em>change first?</em></h2>
+    <p>The biggest fix is the one nobody could do. Here's the end of the conversation today, and what I'd put there instead.</p>
+  </div>
+  <div class="ba">
+    <figure><span class="lab b">Today</span><div id="before"></div><figcaption>A message box and Send. That's the end.</figcaption></figure>
+    <figure><span class="lab a">Proposed</span><div id="after"></div><figcaption>Choose someone, mark the room filled, tell the others.</figcaption></figure>
+  </div>
+  <div class="wrap">
+    <ol class="recs" id="recs"></ol>
+    <p class="small" style="margin-top:16px">The proposed screen is my own sketch, not a client design.</p>
+  </div>
+</section>
+
+<style>
+.team{background:var(--y);color:#141414}
+.owned{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 24px;padding:0;list-style:none}
+.owned li{background:#fff;border:2.5px solid #141414;border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:4px 4px 0 #141414}
+@media(max-width:560px){.owned{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band team">
+  <div class="wrap">
+    <h2>What was it like on a team of four that worked like two?</h2>
+    <p>I'm proud of the research. I'm less proud of how we worked together. We were four people, and most of the time we functioned as two. Planned meetings often ended up being me and one teammate. When we split up the final presentation, I said I'd take the Rainbow Sheet and got no response. A day later someone else offered to do it, and I had to say I'd already started.</p>
+    <p><b>What I owned, start to finish.</b></p>
+    <ul class="owned">
+      <li>Built most of the participant survey, published it and sent the recruitment email</li>
+      <li>Recorded the pilot, built the first Rainbow Sheet with a SUS tab, and wrote the SWOT</li>
+      <li>Moderated sessions, including one with no recording that I logged from my own notes</li>
+      <li>Built the final Rainbow Sheet for all nine participants, with metrics, raw data, a summary and the top five problems</li>
+      <li>Wrote my individual A/B test plan from the pilot findings</li>
+    </ul>
+    <p>Next time I'd ask for an explicit yes on who owns what, in writing, and check in with quieter teammates one on one instead of waiting on the group chat. Silence isn't agreement. I learned that the hard way.</p>
+  </div>
+</section>
+
+<style>
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px;margin-top:24px}
+.next .card:nth-child(odd){transform:rotate(-1deg)}.next .card:nth-child(even){transform:rotate(1deg)}
+.next h3{margin-bottom:6px}.next p{margin:0;font-size:15px;color:var(--soft)}
+</style>
+<section class="band">
+  <div class="wide">
+    <h2>What didn't we <em>get to?</em></h2>
+    <div class="next">
+      <div class="card"><h3>The Instagram habit</h3><p>The client's biggest worry was behavior change, and every one of our tasks happened on the website. We never watched anyone choose between Instagram and the site. Next is talking to people who follow the account but have never listed.</p></div>
+      <div class="card"><h3>The two-way flow</h3><p>Frank's Rooms lets a lister reach out to a seeker first, which the client called unusual for a housing site. We parked that scenario for time, so we can't say whether people find it.</p></div>
+      <div class="card"><h3>Featured listings</h3><p>Our only ad-fatigue finding was a badge overlapping the Featured label in the pilot. That question deserves its own test, which is what my A/B test plan sets up.</p></div>
+      <div class="card"><h3>Safety</h3><p>It came up on its own, and the deposit protection the client wants doesn't exist yet. That's a design opportunity, not a finding.</p></div>
+      <div class="card"><h3>Scale</h3><p>Nine people, all in person in Manhattan, one from moderator notes only. Enough to find the big problems. Not enough to say how common they are.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:#141414;color:#f3efe2;font-size:15px}
+footer .wide{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
+footer b{color:var(--y)}
+</style>
+<footer class="band" style="padding-block:30px">
+  <div class="wide">
+    <span><b>Shavanie</b>, MS Information Experience Design, Pratt School of Information</span>
+    <span>Team 3, Esha, Kshitija, Darija and me</span>
+    <span>December 2026</span>
+  </div>
+</footer>
+
+<script>
+{
+const steps=[["Kickoff","Sep 21"],["Research plan","Sep 28"],["Pilot and midpoint","Oct 19"],["Recruiting opens","Oct 21"],["Sessions","Nov 4 to 18"],["Rainbow Sheet","Nov 29"],["Final report","Nov 30"],["Case study","Dec 7"]];
+document.getElementById('steps').innerHTML=steps.map((s,i)=>`<li><div class="dot">${i<7?'&#10003;':'&#9733;'}</div><div><b>${s[0]}</b><span>${s[1]}</span></div></li>`).join('');
+
+const frame=(inner,label)=>`<svg viewBox="0 0 220 420" role="img" aria-label="${label}"><g font-family="Inter,system-ui,sans-serif"><rect x="8" y="8" width="204" height="404" rx="30" fill="#141414"/><rect x="4" y="4" width="204" height="404" rx="30" fill="#141414"/><rect x="14" y="14" width="184" height="384" rx="22" fill="#fffdf5"/><rect x="76" y="20" width="60" height="14" rx="7" fill="#141414"/>${inner}</g></svg>`;
+const dots=(pts)=>`<g fill="#e2531f" fill-opacity=".35" stroke="#e2531f" stroke-width="1.5"><path d="M${pts.map(p=>p[0]+' '+p[1]).join(' L')}" fill="none" stroke-opacity=".7"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}"/>`).join('')}</g>`;
+const home=`<rect x="14" y="40" width="184" height="150" fill="#f6d34e"/><text x="28" y="76" font-weight="800" font-size="17" fill="#141414">Find your place</text><text x="28" y="96" font-weight="800" font-size="17" fill="#141414">in the city</text><rect x="28" y="112" width="92" height="24" rx="12" fill="#141414"/><text x="74" y="128" text-anchor="middle" font-size="10" fill="#fff">Browse Rooms</text><rect x="28" y="144" width="104" height="24" rx="12" fill="#fff" stroke="#141414"/><text x="80" y="160" text-anchor="middle" font-size="10" fill="#141414">Create a Listing</text><rect x="28" y="206" width="156" height="60" rx="10" fill="#efe9d6"/><rect x="28" y="276" width="156" height="60" rx="10" fill="#efe9d6"/><text x="36" y="356" font-size="10" fill="#6b675c">No link to My Listings</text><text x="36" y="370" font-size="10" fill="#6b675c">or Messages up here</text>`+dots([[60,64,9],[150,60,12],[110,90,8],[176,62,14],[80,150,7],[170,66,10]]);
+const threads=[0,1,2,3,4,5].map(i=>`<circle cx="42" cy="${96+i*44}" r="13" fill="${i==3?'#f6d34e':'#ddd6c1'}"/><rect x="62" y="${88+i*44}" width="${i==3?92:110}" height="7" rx="3" fill="#bdb6a3"/><rect x="62" y="${100+i*44}" width="80" height="6" rx="3" fill="#e2dcc9"/>`).join('');
+const inboxS=`<text x="28" y="62" font-weight="800" font-size="16" fill="#141414">Your Inbox</text>${threads}`+dots([[60,96,8],[90,140,10],[70,184,7],[110,96,9],[80,272,11],[120,316,8],[96,228,14]]);
+const thread=`<text x="28" y="62" font-weight="800" font-size="15" fill="#141414">Maya</text><rect x="28" y="84" width="124" height="44" rx="12" fill="#efe9d6"/><text x="38" y="103" font-size="10" fill="#141414">Do you allow cats?</text><text x="38" y="117" font-size="10" fill="#141414">Is move-in flexible?</text><rect x="68" y="140" width="116" height="30" rx="12" fill="#f6d34e"/><text x="78" y="159" font-size="10" fill="#141414">Yes to both!</text><rect x="28" y="340" width="112" height="34" rx="17" fill="#fff" stroke="#c9c2ad"/><text x="40" y="361" font-size="10" fill="#6b675c">Message</text><rect x="146" y="340" width="40" height="34" rx="17" fill="#141414"/><text x="166" y="361" text-anchor="middle" font-size="10" fill="#fff">Send</text>`+dots([[60,106,8],[120,156,9],[160,357,13],[100,260,7],[150,220,6]]);
+const P=[
+ [home,"Home page","At least four trips back here, hunting for My Listings and Messages. The header had no direct path."],
+ [inboxS,"Inbox","Close to two minutes scanning threads before finding the right conversation."],
+ [thread,"Message thread","A message box and a Send button. Nothing to confirm a match or mark the room filled."]
+];
+document.getElementById('phones').innerHTML=P.map(p=>`<figure>${frame(p[0],p[1]+' with gaze plot. '+p[2])}<figcaption><b>${p[1]}</b>${p[2]}</figcaption></figure>`).join('');
+
+const tasks=[
+  {t:"List, review and fix a listing",s:"Save a draft, review, change the date, delete",done:6,of:8,ease:"3.9"},
+  {t:"Research other listings",s:"Compare what's out there",done:5,of:8,ease:"4.6"},
+  {t:"Choose a match and tell the others",s:"Ease from 6 ratings",done:0,of:8,ease:"4.0"}
+];
+document.getElementById('rows').innerHTML=tasks.map(k=>`<div class="row"><div><h3>${k.t}</h3><div class="sub">${k.s}. Ease ${k.ease} of 5</div></div><div class="bar" role="img" aria-label="${k.done} of ${k.of} completed"><i style="width:${k.done/k.of*100}%"></i></div><div class="bignum${k.done?'':' zero'}">${k.done} of ${k.of}</div></div>`).join('');
+
+const ic={
+ chat:`<rect x="6" y="10" width="46" height="34" rx="9" fill="#f6d34e" stroke="#141414" stroke-width="3"/><path d="M16 44 L14 56 L28 44" fill="#f6d34e" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><path d="M40 30 L58 48 M58 30 L40 48" stroke="#c8341f" stroke-width="5" stroke-linecap="round"/>`,
+ find:`<circle cx="26" cy="26" r="16" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="26" cy="21" r="5" fill="#141414"/><path d="M17 33 Q26 25 35 33" stroke="#141414" stroke-width="3" fill="none"/><path d="M38 38 L56 56" stroke="#141414" stroke-width="6" stroke-linecap="round"/>`,
+ cal:`<rect x="8" y="12" width="46" height="42" rx="7" fill="#fff" stroke="#141414" stroke-width="3"/><rect x="8" y="12" width="46" height="12" rx="6" fill="#c8341f"/><text x="31" y="47" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="20" fill="#141414">2</text><path d="M44 4 L60 20" stroke="#141414" stroke-width="5" stroke-linecap="round"/>`,
+ photo:`<rect x="6" y="12" width="44" height="36" rx="6" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="20" cy="24" r="5" fill="#f6d34e"/><path d="M8 46 L24 32 L34 40 L42 34 L50 42" stroke="#141414" stroke-width="3" fill="none"/><circle cx="50" cy="50" r="10" fill="#fff" stroke="#141414" stroke-width="3"/><path d="M50 44 V50 L54 53" stroke="#141414" stroke-width="3" stroke-linecap="round"/>`,
+ filter:`<path d="M6 10 H56 L36 32 V52 L26 46 V32 Z" fill="#f6d34e" stroke="#141414" stroke-width="3" stroke-linejoin="round"/><path d="M44 46 A9 9 0 1 0 53 37" stroke="#c8341f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M53 31 V38 H46" stroke="#c8341f" stroke-width="4" fill="none" stroke-linecap="round"/>`
+};
+const probs=[
+  {i:"chat",h:"No way to confirm a match or tell the others",sev:"Critical",e:"0 of 8 finished Task 3. The conversation ends in a message box and a Send button, and nothing else."},
+  {i:"find",h:"The people who reached out are hard to find and learn about",sev:"Major",e:"8 of 8 went to their own profile looking for them. Most missed View profile entirely."},
+  {i:"cal",h:"Changing a saved listing is hard",sev:"Major",e:"Editing restarts at step 1 and the move-in date is buried. One participant couldn't change it, and another's date saved a day off, December 1 became December 2."},
+  {i:"photo",h:"The form's questions and photo upload trip people up",sev:"Major",e:"Bedroom, roommate and rent wording confused 6 of 9. Photo uploads stalled for 5 of 9."},
+  {i:"filter",h:"Researching other listings is harder than it should be",sev:"Major",e:"Filters reset after opening a listing, searches came back with few or no results, and some landed in the wrong area."}
+];
+document.getElementById('probs').innerHTML=probs.map((p,n)=>`<div class="card prob"><span class="n">${n+1}</span><svg viewBox="0 0 64 64" aria-hidden="true">${ic[p.i]}</svg><div><span class="tag${p.sev==='Critical'?' crit':''}">${p.sev}</span><h3>${p.h}</h3><p>${p.e}</p></div></div>`).join('');
+
+const top=`<text x="28" y="62" font-weight="800" font-size="15" fill="#141414">Maya</text><rect x="28" y="84" width="124" height="44" rx="12" fill="#efe9d6"/><text x="38" y="103" font-size="10" fill="#141414">Do you allow cats?</text><text x="38" y="117" font-size="10" fill="#141414">Is move-in flexible?</text><rect x="68" y="140" width="116" height="30" rx="12" fill="#f6d34e"/><text x="78" y="159" font-size="10" fill="#141414">Yes to both!</text>`;
+const before=top+`<rect x="28" y="340" width="112" height="34" rx="17" fill="#fff" stroke="#c9c2ad"/><text x="40" y="361" font-size="10" fill="#6b675c">Message</text><rect x="146" y="340" width="40" height="34" rx="17" fill="#141414"/><text x="166" y="361" text-anchor="middle" font-size="10" fill="#fff">Send</text><text x="106" y="260" text-anchor="middle" font-size="11" fill="#c8341f" font-weight="800">Now what?</text>`;
+const after=top+`<rect x="28" y="196" width="156" height="64" rx="12" fill="#fff" stroke="#1e5a3c" stroke-width="2"/><text x="40" y="218" font-size="10" font-weight="800" fill="#1e5a3c">Room marked filled</text><text x="40" y="234" font-size="10" fill="#141414">We'll let the other 5</text><text x="40" y="248" font-size="10" fill="#141414">people know for you</text><rect x="28" y="290" width="156" height="38" rx="19" fill="#1e5a3c"/><text x="106" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Choose Maya</text><rect x="28" y="340" width="112" height="34" rx="17" fill="#fff" stroke="#c9c2ad"/><text x="40" y="361" font-size="10" fill="#6b675c">Message</text><rect x="146" y="340" width="40" height="34" rx="17" fill="#141414"/><text x="166" y="361" text-anchor="middle" font-size="10" fill="#fff">Send</text>`;
+document.getElementById('before').innerHTML=frame(before,'Today, the thread ends with a message box and Send');
+document.getElementById('after').innerHTML=frame(after,'Proposed, a Choose Maya button that marks the room filled and tells the other five people');
+
+const recs=[
+ ["Let listers close the loop inside the conversation.","A clear way to choose someone, and when they do, mark the room filled and send the others a short note. That also fixes the stale \"rented\" listing problem Frank and Sarah raised at kickoff."],
+ ["Put the people who reached out on the listing itself,","with their profile one tap away, instead of making listers hunt through the inbox and their own profile."],
+ ["Make editing go straight to the thing being edited.","Open on the field, not step 1, and check why a date saved one day off."],
+ ["Pin Continue and Publish","so the keyboard or a long preview can't hide them, and ask plainly whether rent is the total or your share."],
+ ["Keep filters when someone comes back","from a listing, so researching prices doesn't start over each time."]
+];
+document.getElementById('recs').innerHTML=recs.map((r,i)=>`<li><span>${i+1}</span><p><b>${r[0]}</b> ${r[1]}</p></li>`).join('');
+}
+</script>
+</body>
+</html>
